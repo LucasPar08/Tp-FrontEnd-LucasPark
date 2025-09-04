@@ -1,9 +1,7 @@
-// utilidades
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-// elementos
 const form = $('#formItem');
 const nameInput = $('#name');
 const descInput = $('#desc');
@@ -12,17 +10,13 @@ const template = $('#itemTemplate');
 const searchInput = $('#search');
 const clearAllBtn = $('#clearAll');
 
-// estado
 const LS_KEY = 'lista-nombres-v1';
-let items = load() || []; // {id, name, desc}
+let items = load() || [];
 
-// init
 render(items);
 wireEvents();
 
-// eventos
 function wireEvents(){
-  // agregar item
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = nameInput.value.trim();
@@ -44,32 +38,44 @@ function wireEvents(){
     nameInput.focus();
   });
 
-  // buscar
   searchInput.addEventListener('input', () => {
     const q = searchInput.value.trim().toLowerCase();
     const filtered = q ? items.filter(i => i.name.toLowerCase().includes(q)) : items;
     render(filtered);
   });
 
-  // eliminar todo
   clearAllBtn.addEventListener('click', () => {
     if(items.length === 0) return;
-    if(confirm('¿Eliminar TODOS los elementos?')){
+    const warn = document.createElement('p');
+    warn.textContent = 'Vuelve a apretar "Eliminar todo" para confirmar';
+    warn.className = 'warning';
+    clearAllBtn.insertAdjacentElement('afterend', warn);
+
+    setTimeout(() => warn.remove(), 3000);
+    clearAllBtn.addEventListener('click', () => {
       items = [];
       save(items);
       render(items);
-    }
+      warn.remove();
+    }, { once:true });
   });
 
-  // delegación de eventos para acciones por item
   listEl.addEventListener('click', (e) => {
     const li = e.target.closest('li.item');
     if(!li) return;
     const id = li.dataset.id;
 
-    // eliminar
+  
     if(e.target.closest('.delete')){
-      if(confirm('¿Eliminar este elemento?')){
+      const warn = $('.warning', li);
+      if(!warn){
+        const msg = document.createElement('p');
+        msg.className = 'warning';
+        msg.textContent = 'Vuelve a apretar eliminar para confirmar';
+        li.appendChild(msg);
+
+        setTimeout(() => msg.remove(), 3000);
+      } else {
         items = items.filter(i => i.id !== id);
         save(items);
         removeItemEl(li);
@@ -77,14 +83,12 @@ function wireEvents(){
       return;
     }
 
-    // editar (entrar a modo edición)
     if(e.target.closest('.edit')){
       enterEditMode(li, id);
       return;
     }
   });
 
-  // guardar edición / cancelar (delegado)
   listEl.addEventListener('submit', (e) => {
     const formEdit = e.target.closest('.edit-form');
     if(!formEdit) return;
@@ -106,19 +110,16 @@ function wireEvents(){
       return;
     }
 
-    // actualizar en estado
     const idx = items.findIndex(i => i.id === id);
     if(idx !== -1){
       items[idx] = { ...items[idx], name: newName, desc: newDesc };
       save(items);
-      // actualizar vista rápida sin re-render completo
       $('.item-name', li).textContent = newName;
       $('.item-desc', li).textContent = newDesc || '—';
       exitEditMode(li);
     }
   });
 
-  // cancelar edición
   listEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cancel]');
     if(!btn) return;
@@ -127,7 +128,6 @@ function wireEvents(){
   });
 }
 
-// render
 function render(list){
   listEl.innerHTML = '';
   if(list.length === 0){
@@ -145,14 +145,12 @@ function renderItem(item){
   $('.item-name', li).textContent = item.name;
   $('.item-desc', li).textContent = item.desc || '—';
 
-  // precargar valores para edición
   $('.edit-name', li).value = item.name;
   $('.edit-desc', li).value = item.desc || '';
   return li;
 }
 
 function removeItemEl(li){
-  // animación simple
   li.style.transition = 'opacity .15s ease, transform .15s ease';
   li.style.opacity = '0';
   li.style.transform = 'scale(.98)';
@@ -174,6 +172,5 @@ function exitEditMode(li){
   $('.view', li).classList.remove('hidden');
 }
 
-// storage
 function save(data){ localStorage.setItem(LS_KEY, JSON.stringify(data)); }
 function load(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)); } catch { return null; } }

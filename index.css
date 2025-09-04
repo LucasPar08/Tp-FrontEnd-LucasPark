@@ -17,7 +17,7 @@
     margin:0;
     width: 100%;
     font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background:linear-gradient(180deg, #081a2b, var(--bg));
+    background:#081a2b;
     color:var(--text);
     display:flex;
     justify-content:center;
@@ -85,12 +85,12 @@
   
   .edit-actions{ display:flex; gap:8px; }
   
-  .list .card.muted {
-    background: #0b1e31 !important;
-    border: none !important;
-    box-shadow: none !important;
-    text-align: center;
-    color: var(--muted);
-    font-style: italic;
+  .warning {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 93, 93, 0.1);
+    color: #ff5d5d;
+    font-size: 14px;
   }
   
