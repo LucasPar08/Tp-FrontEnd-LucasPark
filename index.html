@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lista de Nombres y Descripciones</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Lista</h1>
+
+    <form id="formItem" autocomplete="off" class="card">
+      <div class="field">
+        <label for="name">Nombre*</label>
+        <input id="name" name="name" type="text" placeholder="Ej: Juan Pérez" required />
+      </div>
+      <div class="field">
+        <label for="desc">Descripción</label>
+        <textarea id="desc" name="desc" rows="3" placeholder="Ej: compañero de curso, juega al fútbol"></textarea>
+      </div>
+      <button class="btn primary" type="submit">Agregar</button>
+    </form>
+
+    <section class="toolbar">
+      <input id="search" type="search" placeholder="Buscar por nombre..." />
+      <button id="clearAll" class="btn danger outline">Eliminar todo</button>
+    </section>
+
+    <ul id="list" class="list"></ul>
+
+    <template id="itemTemplate">
+      <li class="card item" data-id="">
+        <div class="view">
+          <div class="item-header">
+            <h3 class="item-name"></h3>
+            <div class="actions">
+              <button class="btn icon edit" title="Editar" aria-label="Editar">✏️</button>
+              <button class="btn icon delete" title="Eliminar" aria-label="Eliminar">🗑️</button>
+            </div>
+          </div>
+          <p class="item-desc muted"></p>
+        </div>
+
+        <form class="edit-form hidden">
+          <div class="field">
+            <label>Nombre*</label>
+            <input class="edit-name" type="text" required />
+          </div>
+          <div class="field">
+            <label>Descripción</label>
+            <textarea class="edit-desc" rows="3"></textarea>
+          </div>
+          <div class="edit-actions">
+            <button type="submit" class="btn primary">Guardar</button>
+            <button type="button" class="btn" data-cancel>Cancelar</button>
+          </div>
+        </form>
+      </li>
+    </template>
+  </main>
+
+  <script src="index.js"></script>
+</body>
+</html>
