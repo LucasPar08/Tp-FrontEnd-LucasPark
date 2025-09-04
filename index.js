@@ -13,6 +13,10 @@ const clearAllBtn = $('#clearAll');
 const LS_KEY = 'lista-nombres-v1';
 let items = load() || [];
 
+let clearAllArmed = false;
+let clearAllTimer = null;
+let clearAllMsgEl = null;
+
 render(items);
 wireEvents();
 
@@ -20,7 +24,7 @@ function wireEvents(){
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = nameInput.value.trim();
-    const desc = descInput.value.trim();
+    let desc = descInput.value.trim();
 
     if(!name){
       nameInput.focus();
@@ -29,6 +33,9 @@ function wireEvents(){
       setTimeout(()=>nameInput.setCustomValidity(''), 1000);
       return;
     }
+
+    // convertir saltos de línea en <br>
+    desc = desc.replace(/\n/g, '<br>');
 
     const item = { id: uid(), name, desc };
     items.unshift(item);
@@ -45,19 +52,34 @@ function wireEvents(){
   });
 
   clearAllBtn.addEventListener('click', () => {
-    if(items.length === 0) return;
-    const warn = document.createElement('p');
-    warn.textContent = 'Vuelve a apretar "Eliminar todo" para confirmar';
-    warn.className = 'warning';
-    clearAllBtn.insertAdjacentElement('afterend', warn);
+    if (items.length === 0) return;
 
-    setTimeout(() => warn.remove(), 3000);
-    clearAllBtn.addEventListener('click', () => {
-      items = [];
-      save(items);
-      render(items);
-      warn.remove();
-    }, { once:true });
+    if (!clearAllArmed) {
+      clearAllArmed = true;
+      clearAllMsgEl?.remove();
+      clearAllMsgEl = document.createElement('p');
+      clearAllMsgEl.className = 'warning';
+      clearAllMsgEl.textContent = 'Vuelve a apretar "Eliminar todo" para confirmar';
+      clearAllBtn.insertAdjacentElement('afterend', clearAllMsgEl);
+
+      if (clearAllTimer) clearTimeout(clearAllTimer);
+      clearAllTimer = setTimeout(() => {
+        clearAllArmed = false;
+        clearAllMsgEl?.remove();
+        clearAllMsgEl = null;
+      }, 3500);
+
+      return;
+    }
+
+    clearAllArmed = false;
+    if (clearAllTimer) clearTimeout(clearAllTimer);
+    clearAllMsgEl?.remove();
+    clearAllMsgEl = null;
+
+    items = [];
+    save(items);
+    render(items);
   });
 
   listEl.addEventListener('click', (e) => {
@@ -65,7 +87,6 @@ function wireEvents(){
     if(!li) return;
     const id = li.dataset.id;
 
-  
     if(e.target.closest('.delete')){
       const warn = $('.warning', li);
       if(!warn){
@@ -73,7 +94,6 @@ function wireEvents(){
         msg.className = 'warning';
         msg.textContent = 'Vuelve a apretar eliminar para confirmar';
         li.appendChild(msg);
-
         setTimeout(() => msg.remove(), 3000);
       } else {
         items = items.filter(i => i.id !== id);
@@ -100,7 +120,7 @@ function wireEvents(){
     const descField = $('.edit-desc', formEdit);
 
     const newName = nameField.value.trim();
-    const newDesc = descField.value.trim();
+    let newDesc = descField.value.trim();
 
     if(!newName){
       nameField.focus();
@@ -110,12 +130,15 @@ function wireEvents(){
       return;
     }
 
+    // convertir saltos de línea en <br>
+    newDesc = newDesc.replace(/\n/g, '<br>');
+
     const idx = items.findIndex(i => i.id === id);
     if(idx !== -1){
       items[idx] = { ...items[idx], name: newName, desc: newDesc };
       save(items);
       $('.item-name', li).textContent = newName;
-      $('.item-desc', li).textContent = newDesc || '—';
+      $('.item-desc', li).innerHTML = newDesc || '—';
       exitEditMode(li);
     }
   });
@@ -143,10 +166,9 @@ function renderItem(item){
   const li = template.content.firstElementChild.cloneNode(true);
   li.dataset.id = item.id;
   $('.item-name', li).textContent = item.name;
-  $('.item-desc', li).textContent = item.desc || '—';
-
+  $('.item-desc', li).innerHTML = item.desc || '—'; // usar innerHTML para que los <br> se apliquen
   $('.edit-name', li).value = item.name;
-  $('.edit-desc', li).value = item.desc || '';
+  $('.edit-desc', li).value = item.desc ? item.desc.replace(/<br>/g, '\n') : '';
   return li;
 }
 
